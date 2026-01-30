@@ -1,0 +1,382 @@
+import 'package:flutter/material.dart';
+
+// --- 1. MAIN ENTRY POINT ---
+void main() {
+  runApp(const HemutyuApp());
+}
+
+class HemutyuApp extends StatelessWidget {
+  const HemutyuApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Hemutyu',
+      debugShowCheckedModeBanner: false,
+      // Setting a creative "Dark Mode" theme
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        primaryColor: const Color(0xFF6C63FF), // Creative Purple
+        scaffoldBackgroundColor: const Color(0xFF121212),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF1E1E1E),
+          elevation: 0,
+        ),
+        fontFamily: 'Roboto', // Use a standard font for now
+        useMaterial3: true,
+      ),
+      home: const MainScreen(),
+    );
+  }
+}
+
+// --- 2. DATA MODELS (The logic behind the users) ---
+class Artist {
+  final String id;
+  final String name;
+  final String role; // e.g., Producer, Singer, Painter
+  final String location;
+  final String imageUrl; // URL to profile pic
+  final List<String> skills;
+  final double rating;
+  final String bio;
+
+  Artist({
+    required this.id,
+    required this.name,
+    required this.role,
+    required this.location,
+    required this.imageUrl,
+    required this.skills,
+    required this.rating,
+    required this.bio,
+  });
+}
+
+// --- 3. DUMMY DATA (To make the app look real instantly) ---
+final List<Artist> dummyArtists = [
+  Artist(
+    id: '1',
+    name: 'Aarav Beats',
+    role: 'Music Producer',
+    location: 'Mumbai, India',
+    imageUrl: 'https://i.pravatar.cc/150?img=11',
+    skills: ['FL Studio', 'Trap', 'Mixing', 'Mastering'],
+    rating: 4.8,
+    bio: 'Produced for top indie artists. Looking for unique vocalists for a Lo-Fi album.',
+  ),
+  Artist(
+    id: '2',
+    name: 'Zara Vocals',
+    role: 'Singer/Songwriter',
+    location: 'Delhi, India',
+    imageUrl: 'https://i.pravatar.cc/150?img=5',
+    skills: ['Classical', 'Pop', 'Lyrics', 'Harmony'],
+    rating: 4.9,
+    bio: 'Classically trained but love doing Pop fusion. Open for collabs on weekends.',
+  ),
+  Artist(
+    id: '3',
+    name: 'Rohan Flicks',
+    role: 'Video Editor',
+    location: 'Bangalore, India',
+    imageUrl: 'https://i.pravatar.cc/150?img=3',
+    skills: ['Premiere Pro', 'Color Grading', 'VFX'],
+    rating: 4.5,
+    bio: 'I make music videos that look like movies. Let\'s shoot something crazy.',
+  ),
+   Artist(
+    id: '4',
+    name: 'Sanya Paints',
+    role: 'Illustrator',
+    location: 'Pune, India',
+    imageUrl: 'https://i.pravatar.cc/150?img=9',
+    skills: ['Digital Art', 'Album Covers', 'Procreate'],
+    rating: 4.7,
+    bio: 'Specialist in Album Art and Spotify Canvas visuals.',
+  ),
+];
+
+// --- 4. MAIN SCREEN (Navigation Hub) ---
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int _selectedIndex = 0;
+  
+  // The pages for the bottom nav
+  final List<Widget> _pages = [
+    const HomeScreen(),
+    const Center(child: Text("Search (Coming Soon)")),
+    const Center(child: Text("Messages (Coming Soon)")),
+    const Center(child: Text("My Profile")),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: (index) => setState(() => _selectedIndex = index),
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: const Color(0xFF1E1E1E),
+        selectedItemColor: const Color(0xFF6C63FF),
+        unselectedItemColor: Colors.grey,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Scout'),
+          BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), label: 'Collab'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),
+        ],
+      ),
+    );
+  }
+}
+
+// --- 5. HOME SCREEN (The Feed) ---
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Hemutyu", style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+        actions: [
+          IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none))
+        ],
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Filter Chips
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              children: [
+                _buildFilterChip('All', true),
+                _buildFilterChip('Music', false),
+                _buildFilterChip('Visual Art', false),
+                _buildFilterChip('Film/Video', false),
+                _buildFilterChip('Writers', false),
+              ],
+            ),
+          ),
+          
+          const Padding(
+            padding: EdgeInsets.only(left: 16, top: 10, bottom: 10),
+            child: Text("Recommended Artists", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white70)),
+          ),
+
+          // The List of Artists
+          Expanded(
+            child: ListView.builder(
+              itemCount: dummyArtists.length,
+              itemBuilder: (context, index) {
+                final artist = dummyArtists[index];
+                return ArtistCard(artist: artist);
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String label, bool isSelected) {
+    return Container(
+      margin: const EdgeInsets.only(right: 10),
+      child: Chip(
+        label: Text(label),
+        backgroundColor: isSelected ? const Color(0xFF6C63FF) : const Color(0xFF2C2C2C),
+        labelStyle: TextStyle(color: isSelected ? Colors.white : Colors.grey),
+        side: BorderSide.none,
+      ),
+    );
+  }
+}
+
+// --- 6. ARTIST CARD COMPONENT ---
+class ArtistCard extends StatelessWidget {
+  final Artist artist;
+
+  const ArtistCard({super.key, required this.artist});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        // Navigate to detail page
+        Navigator.push(context, MaterialPageRoute(builder: (context) => ArtistDetailScreen(artist: artist)));
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2C2C2C),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            // Avatar
+            CircleAvatar(
+              radius: 35,
+              backgroundImage: NetworkImage(artist.imageUrl),
+            ),
+            const SizedBox(width: 15),
+            // Info
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(artist.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(artist.role, style: const TextStyle(color: Color(0xFF6C63FF), fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      const Icon(Icons.location_on, size: 14, color: Colors.grey),
+                      const SizedBox(width: 4),
+                      Text(artist.location, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  // Skills Tags
+                  Wrap(
+                    spacing: 4,
+                    children: artist.skills.take(3).map((skill) => Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(4)),
+                      child: Text(skill, style: const TextStyle(fontSize: 10)),
+                    )).toList(),
+                  )
+                ],
+              ),
+            ),
+            // Rating
+            Column(
+              children: [
+                const Icon(Icons.star, color: Colors.amber, size: 20),
+                Text(artist.rating.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
+              ],
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// --- 7. ARTIST DETAIL SCREEN (The Profile) ---
+class ArtistDetailScreen extends StatelessWidget {
+  final Artist artist;
+
+  const ArtistDetailScreen({super.key, required this.artist});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          // Header Image
+          SliverAppBar(
+            expandedHeight: 250,
+            pinned: true,
+            flexibleSpace: FlexibleSpaceBar(
+              title: Text(artist.name),
+              background: Image.network(artist.imageUrl, fit: BoxFit.cover, 
+                // Darken the image so text is readable
+                color: Colors.black.withOpacity(0.4), colorBlendMode: BlendMode.darken,
+              ),
+            ),
+          ),
+          // Content
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Chip(label: Text(artist.role), backgroundColor: const Color(0xFF6C63FF)),
+                      Row(children: [const Icon(Icons.star, color: Colors.amber), Text(" ${artist.rating}")])
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  const Text("About", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
+                  Text(artist.bio, style: const TextStyle(fontSize: 16, color: Colors.grey, height: 1.4)),
+                  
+                  const SizedBox(height: 30),
+                  const Text("Skills & Gear", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: artist.skills.map((s) => Chip(label: Text(s))).toList(),
+                  ),
+
+                  const SizedBox(height: 30),
+                  // Portfolio Section (Mock)
+                  const Text("Portfolio", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 100,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _portfolioItem(Colors.redAccent, "Song 1"),
+                        _portfolioItem(Colors.blueAccent, "Beat Pack"),
+                        _portfolioItem(Colors.greenAccent, "Video Reel"),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 40),
+                  // Collab Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6C63FF),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                           SnackBar(content: Text("Collab Request Sent to ${artist.name}!"))
+                        );
+                      },
+                      child: const Text("Request Collaboration", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+                ],
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _portfolioItem(Color color, String title) {
+    return Container(
+      width: 100,
+      margin: const EdgeInsets.only(right: 10),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.2),
+        border: Border.all(color: color),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Center(child: Text(title, style: TextStyle(color: color))),
+    );
+  }
+} 
